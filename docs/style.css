@@ -1,98 +1,894 @@
+:root {
+  --night: #040c12;
+  --night-soft: #0d2733;
+  --gold: #f0c160;
+  --gold-deep: #b07d22;
+  --cream: #fbf0d9;
+  --pine: #123324;
+  --pine-deep: #091d15;
+  --red: #b3121c;
+  --red-deep: #7c0a12;
+  --font-script: "Berkshire Swash", "Snell Roundhand", "Brush Script MT", cursive;
+  --font-display: "Cinzel", "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  --font-body: "Poppins", system-ui, -apple-system, "Segoe UI", sans-serif;
+  /* Never narrower than 320px (or the viewport), so ornament targets stay
+     at least 44px. Short viewports scroll instead of shrinking the stage. */
+  --stage-width: max(min(100vw, calc(100dvh * 2 / 3)), min(100vw, 320px));
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  height: 100%;
+}
+
 body {
+  min-height: 100%;
   margin: 0;
-  background: #f8f2e7;
-  min-height: 100vh;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  justify-items: center;
+  align-items: safe center;
+  overflow-x: hidden;
+  background: radial-gradient(ellipse at 50% 30%, var(--night-soft), var(--night) 70%);
+  color: var(--cream);
+  font-family: var(--font-body);
+  overscroll-behavior: none;
+  -webkit-tap-highlight-color: transparent;
 }
 
-#canvas-container {
+/* ---------- Stage: one 2:3 portrait scene, letterboxed on wide screens ---------- */
+
+.stage {
   position: relative;
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  width: var(--stage-width);
+  aspect-ratio: 2 / 3;
+  container-type: size;
+  overflow: hidden;
+  border-radius: clamp(0px, calc((100vw - var(--stage-width)) * 99), 14px);
+  box-shadow: 0 20px 80px rgba(0, 0, 0, 0.7);
+  background: #0b2530;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
-canvas {
-  display: block;
-  width: 100vw !important;
-  max-width: 100vw;
-  height: auto !important;
-  max-height: 100vh;
-  object-fit: contain;
-}
-
-.video-overlay-wrapper {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 20;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 6px;
-}
-
-.video-overlay {
-  position: relative;
-  display: block;
-  width: auto;
-  max-width: 95vw;
-  max-height: 95vh;
-  height: auto;
-  object-fit: contain;
-  border-radius: 12px;
-  background: #000;
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
-}
-
-.video-close-btn {
-  position: absolute;
-  top: -10px;
-  right: -10px;
-  width: 32px;
-  height: 32px;
-  border: none;
-  border-radius: 50%;
-  background: rgba(0, 0, 0, 0.82);
-  color: #fff;
-  font-size: 18px;
-  cursor: pointer;
-  line-height: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  z-index: 30;
-  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.35);
-  opacity: 0;
+.snow-front {
   pointer-events: none;
-  transition: opacity 0.15s ease;
 }
 
-.video-close-btn:hover {
-  background: rgba(0, 0, 0, 0.95);
-  opacity: 1;
-}
-
-.video-overlay-wrapper:hover .video-close-btn,
-.video-overlay-wrapper:focus-within .video-close-btn,
-.video-close-btn:focus-visible {
-  opacity: 1;
-  pointer-events: auto;
-}
-
-.video-loading {
+/* Gilt picture frame around the painting */
+.stage::after {
+  content: "";
   position: absolute;
   inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 0.7cqw #8a5f14, inset 0 0 0 1.1cqw #f3d27c, inset 0 0 0 1.5cqw #a8781f,
+    inset 0 0 0 1.7cqw rgba(60, 30, 0, 0.7), inset 0 0 9cqw rgba(0, 0, 0, 0.45);
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ---------- Title ribbon ---------- */
+
+.banner {
+  position: absolute;
+  left: 50%;
+  top: 4.4%;
+  width: 80%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 1.9cqw 1.5cqw 2.3cqw;
+  white-space: nowrap;
+  text-align: center;
+  background: linear-gradient(180deg, #d22630, var(--red) 55%, var(--red-deep));
+  border: 0.35cqw solid var(--gold);
+  border-radius: 1.2cqw;
+  box-shadow: 0 1.2cqw 3cqw rgba(0, 0, 0, 0.5), inset 0 0 0 0.5cqw rgba(124, 10, 18, 0.9),
+    inset 0 0 0 0.7cqw rgba(240, 193, 96, 0.55);
+}
+
+.banner::before,
+.banner::after {
+  content: "";
+  position: absolute;
+  top: 22%;
+  width: 6cqw;
+  height: 100%;
+  background: #690810;
+  border: 0.35cqw solid var(--gold-deep);
+  z-index: -1;
+}
+
+.banner::before {
+  left: -4cqw;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 38% 50%);
+}
+
+.banner::after {
+  right: -4cqw;
+  clip-path: polygon(0 0, 100% 0, 62% 50%, 100% 100%, 0 100%);
+}
+
+.banner-text {
+  margin: 0;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 6.4cqw;
+  letter-spacing: 0.01em;
+  line-height: 1.05;
+  color: var(--cream);
+  text-shadow: 0 0.25cqw 0 rgba(80, 4, 10, 0.9), 0 0 2cqw rgba(255, 220, 150, 0.3);
+}
+
+/* Painted velvet ribbon, when it loads. Its flat centre panel spans the
+   middle three quarters and sits a little above the image's middle. */
+.banner.has-art {
+  top: 3.6%;
+  width: 93%;
+  aspect-ratio: 1200 / 223;
+  display: grid;
+  place-items: center;
+  padding: 0 0 3.4%;
+  background: url("assets/images/ui/banner.png") center / 100% 100% no-repeat;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  filter: drop-shadow(0 1cqw 1.4cqw rgba(0, 0, 0, 0.5));
+}
+
+.banner.has-art::before,
+.banner.has-art::after {
+  display: none;
+}
+
+.banner.has-art .banner-text {
+  font-size: 5.9cqw;
+  color: #fff3d6;
+  text-shadow: 0 0.3cqw 0.2cqw rgba(70, 0, 6, 0.85), 0 0 1.6cqw rgba(255, 214, 140, 0.35);
+}
+
+/* ---------- Countdown plaque ---------- */
+
+.plaque {
+  position: absolute;
+  right: 5.5%;
+  top: 14.2%;
+  transform: rotate(3deg);
+  margin: 0;
+  padding: 0.5cqw 3cqw 0.9cqw;
+  display: grid;
+  justify-items: center;
+  gap: 0.2cqw;
+  white-space: nowrap;
+  background: linear-gradient(180deg, #fff7e6, #f1dfbc);
+  border: 0.35cqw solid var(--gold-deep);
+  border-radius: 2cqw;
+  box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.5), inset 0 0 0 0.3cqw rgba(255, 255, 255, 0.7);
+}
+
+.plaque-headline {
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 5.2cqw;
+  line-height: 1.1;
+  color: var(--red);
+}
+
+.plaque-headline[data-long="true"] {
+  font-size: 3.9cqw;
+}
+
+.plaque-detail {
+  font-size: 2cqw;
+  line-height: 1.3;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #1d4a33;
+}
+
+/* ---------- Ornaments ---------- */
+
+.tree {
+  position: absolute;
+  inset: 0;
+}
+
+.day {
+  --tone: #a50d16;
+  --tone-light: #ff6a5e;
+  --ink: #fff8ea;
+  position: absolute;
+  left: calc(var(--x) * 100%);
+  top: calc(var(--y) * 100%);
+  /* 13.75cqw is 44px on a 320px-wide stage and matches the layout's minimum gap. */
+  width: 13.75cqw;
+  height: 13.75cqw;
+  transform: translate(-50%, -50%);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  border-radius: 50%;
+}
+
+.day[data-tone="green"] { --tone: #0f7a45; --tone-light: #74e3a2; }
+.day[data-tone="cream"] { --tone: #d8c7a3; --tone-light: #fffdf6; --ink: #8a0f17; }
+
+.day:focus-visible {
+  outline: 0.6cqw solid #ffffff;
+  outline-offset: 0.2cqw;
+}
+
+.bauble {
+  position: relative;
+  width: 74%;
+  height: 74%;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.85) 0 6%, transparent 22%),
+    radial-gradient(circle at 38% 34%, var(--tone-light), var(--tone) 55%, #1a0a10 130%);
+  box-shadow: 0 0.8cqw 1.6cqw rgba(0, 0, 0, 0.5), inset 0 -0.8cqw 1.4cqw rgba(0, 0, 0, 0.35);
+  transition: filter 0.4s ease, opacity 0.4s ease, transform 0.25s ease, box-shadow 0.4s ease;
+}
+
+/* Cap and hanging loop */
+.bauble::before {
+  content: "";
+  position: absolute;
+  top: -11%;
+  left: 50%;
+  width: 26%;
+  height: 16%;
+  transform: translateX(-50%);
+  background: linear-gradient(90deg, #8f6a1c, #f6dc8e 45%, #8f6a1c);
+  border-radius: 20% 20% 8% 8%;
+}
+
+.bauble::after {
+  content: "";
+  position: absolute;
+  top: -24%;
+  left: 50%;
+  width: 14%;
+  height: 14%;
+  transform: translateX(-50%);
+  border: 0.3cqw solid #e7c873;
+  border-radius: 50%;
+}
+
+.day-number {
+  /* Brush-script numerals in paint colours, as if lettered onto the glass.
+     app.js sets the nudge that centres each number's visible shape. */
+  transform: translate(calc(var(--nudge-x, 0) * 1em), calc(var(--nudge-y, 0) * 1em));
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 5.3cqw;
+  line-height: 1;
+  color: var(--ink);
+  text-shadow: 0 0.15cqw 0.2cqw rgba(30, 14, 0, 0.75), 0 0 0.8cqw rgba(0, 0, 0, 0.35);
+}
+
+.day[data-tone="cream"]:not([data-status="locked"]) .day-number {
+  text-shadow: 0 0.1cqw 0 rgba(255, 255, 255, 0.6);
+}
+
+.day-badge {
+  position: absolute;
+  right: -8%;
+  bottom: -6%;
+  width: 40%;
+  height: 40%;
+  display: none;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 2.6cqw;
+  line-height: 1;
+}
+
+/* ---------- Painted ornaments (when the sprites load) ---------- */
+
+.bauble-art {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: auto;
+  display: none;
+  pointer-events: none;
+  transition: filter 0.4s ease, opacity 0.4s ease;
+}
+
+.day.has-art .bauble-art {
+  display: block;
+}
+
+/* The painted sprite carries all the lighting, so the dimming and glow that
+   the CSS-drawn ornaments and star use are switched off. */
+.day.has-art .bauble,
+.day.has-art[data-status] .bauble,
+.day.has-art[data-kind="star"][data-status] .bauble {
+  background: none;
+  box-shadow: none;
+  filter: none;
+}
+
+.day.has-art .bauble::before,
+.day.has-art .bauble::after {
+  display: none;
+}
+
+.day.has-art .day-number,
+.day.has-art .day-badge {
+  z-index: 1;
+}
+
+.day.has-art .bauble-art {
+  filter: drop-shadow(0 0.7cqw 1cqw rgba(0, 0, 0, 0.55));
+}
+
+.day.has-art[data-status="locked"] .bauble-art {
+  filter: drop-shadow(0 0.5cqw 0.8cqw rgba(0, 0, 0, 0.45));
+}
+
+.day.has-art[data-status="available"] .bauble-art {
+  filter: drop-shadow(0 0 0.5cqw rgba(255, 244, 214, 0.9)) drop-shadow(0 0.7cqw 1cqw rgba(0, 0, 0, 0.55));
+}
+
+.day.has-art[data-status="opened"] .bauble-art {
+  filter: brightness(1.12) drop-shadow(0 0 0.4cqw #ffe7a3) drop-shadow(0 0 2cqw rgba(255, 214, 120, 0.85));
+}
+
+/* The middle of a five-pointed star lies about 56% of the way down it, not
+   halfway (measured on the painted stars), so the sprite is raised until
+   that point is on the button's centre, where the number sits. */
+.day.has-art[data-kind="star"] .bauble-art {
+  top: 50%;
+  bottom: auto;
+  transform: translateY(-56%);
+}
+
+.day.has-art[data-kind="star"] .day-number {
+  top: 0;
+  left: -1.4%;
+  color: #8a0f17;
+  text-shadow: 0 0.1cqw 0 rgba(255, 250, 235, 0.75);
+}
+
+/* The unlit star is clear glass, so its number is cream like the numbers
+   on the clear glass baubles. */
+.day.has-art[data-kind="star"][data-status="locked"] .day-number {
+  left: -0.9%;
+  color: #fff6de;
+  text-shadow: 0 0.15cqw 0.2cqw rgba(30, 14, 0, 0.9), 0 0 0.9cqw rgba(4, 16, 10, 0.9);
+}
+
+
+/* Locked: frosted, dashed ring, padlock badge. */
+.day[data-status="locked"] {
+  cursor: default;
+}
+
+.day[data-status="locked"] .bauble {
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.6) 0 5%, transparent 20%),
+    radial-gradient(circle at 40% 35%, rgba(255, 246, 224, 0.42), rgba(160, 150, 120, 0.3) 60%, rgba(20, 30, 22, 0.55) 120%);
+  box-shadow: inset 0 0 0 0.25cqw rgba(255, 244, 214, 0.6), inset 0 -0.8cqw 1.4cqw rgba(6, 20, 12, 0.4),
+    0 0.6cqw 1.4cqw rgba(0, 0, 0, 0.4);
+}
+
+.day[data-status="locked"] .day-number {
+  color: #fff6de;
+  text-shadow: 0 0.15cqw 0.2cqw rgba(30, 14, 0, 0.9), 0 0 0.9cqw rgba(4, 16, 10, 0.9);
+}
+
+/* Available: full colour, steady rim. */
+.day[data-status="available"] .bauble {
+  box-shadow: 0 0 0 0.35cqw rgba(255, 255, 255, 0.55), 0 0 3cqw var(--tone-light),
+    0 0.8cqw 1.6cqw rgba(0, 0, 0, 0.5), inset 0 -0.8cqw 1.4cqw rgba(0, 0, 0, 0.35);
+}
+
+.day[data-status="available"]:hover .bauble {
+  transform: scale(1.08) rotate(-4deg);
+}
+
+/* Opened: gold rim, glow, and a sparkle badge. */
+.day[data-status="opened"] .bauble {
+  box-shadow: 0 0 0 0.45cqw var(--gold), 0 0 4cqw 0.6cqw var(--tone-light),
+    inset 0 -0.8cqw 1.4cqw rgba(0, 0, 0, 0.25);
+  filter: brightness(1.12);
+}
+
+.day[data-status="opened"] .day-badge {
+  display: grid;
+  right: -14%;
+  top: -6%;
+  bottom: auto;
+  font-size: 3cqw;
+  color: #fff3bf;
+  text-shadow: 0 0 1.2cqw #ffd45e, 0 0 0.4cqw #ffffff;
+  animation: glint 2.6s ease-in-out infinite;
+}
+
+.day[data-status="opened"]:hover .bauble {
+  transform: scale(1.06);
+}
+
+/* Today's unopened day pulses to invite a tap. It stays still so that
+   snow can rest on it like the others. */
+.day[data-today="true"][data-status="available"] .bauble {
+  animation: beckon 1.8s ease-in-out infinite;
+}
+
+.day[data-today="true"][data-status="available"]::before {
+  content: "";
+  position: absolute;
+  inset: 2%;
+  border-radius: 50%;
+  border: 0.5cqw solid var(--gold);
+  animation: halo 1.8s ease-out infinite;
+  pointer-events: none;
+}
+
+.day.is-refused .bauble {
+  animation: refuse 0.45s ease;
+}
+
+.day.is-opening .bauble {
+  animation: ignite 0.55s ease-out;
+}
+
+/* The star for Christmas Day */
+.day[data-kind="star"] {
+  width: 16cqw;
+  height: 16cqw;
+}
+
+.day[data-kind="star"] .bauble {
+  width: 100%;
+  height: 100%;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  outline: none;
+  filter: drop-shadow(0 0.6cqw 1.2cqw rgba(0, 0, 0, 0.55));
+}
+
+.day[data-kind="star"] .bauble::after {
+  display: none;
+}
+
+.day[data-kind="star"] .bauble::before {
+  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform: none;
+  border-radius: 0;
+  background: radial-gradient(circle at 50% 45%, #fff6c9, #f4c63f 45%, #c98a12);
+  clip-path: polygon(50% 2%, 61% 36%, 97% 36%, 68% 57%, 79% 92%, 50% 71%, 21% 92%, 32% 57%, 3% 36%, 39% 36%);
+}
+
+.day[data-kind="star"] .day-number {
+  position: relative;
+  top: 3%;
+  font-size: 4.6cqw;
+  color: #5b3400;
+  text-shadow: 0 0.1cqw 0 rgba(255, 255, 255, 0.5);
+}
+
+.day[data-kind="star"][data-status="locked"] .bauble {
+  filter: saturate(0.55) brightness(0.72) drop-shadow(0 0.6cqw 1.2cqw rgba(0, 0, 0, 0.55));
+}
+
+.day[data-kind="star"][data-status="available"] .bauble {
+  filter: drop-shadow(0 0 2.5cqw #ffe08a);
+}
+
+.day[data-kind="star"][data-status="opened"] .bauble {
+  filter: brightness(1.15) drop-shadow(0 0 4cqw #fff0b0);
+}
+
+.day[data-kind="star"] .day-badge {
+  right: 6%;
+  top: 6%;
+  width: 26%;
+  height: 26%;
+}
+
+@keyframes glint {
+  0%, 100% { transform: scale(0.8) rotate(0deg); opacity: 0.75; }
+  50% { transform: scale(1.15) rotate(45deg); opacity: 1; }
+}
+
+@keyframes beckon {
+  0%, 100% { filter: brightness(1); }
+  50% { filter: brightness(1.28); }
+}
+
+@keyframes halo {
+  0% { transform: scale(0.85); opacity: 0.9; }
+  100% { transform: scale(1.45); opacity: 0; }
+}
+
+@keyframes refuse {
+  0%, 100% { transform: translateX(0) rotate(0); }
+  20% { transform: translateX(-7%) rotate(-8deg); }
+  45% { transform: translateX(7%) rotate(8deg); }
+  70% { transform: translateX(-4%) rotate(-4deg); }
+}
+
+@keyframes ignite {
+  0% { transform: scale(1); filter: brightness(1); }
+  45% { transform: scale(1.28); filter: brightness(1.9); }
+  100% { transform: scale(1); filter: brightness(1.12); }
+}
+
+/* ---------- Toast, preview notice, utilities ---------- */
+
+.toast {
+  position: absolute;
+  left: 4.5%;
+  bottom: 3.2%;
+  width: max-content;
+  max-width: 64%;
+  margin: 0;
+  padding: 1.4cqw 3.6cqw;
+  transform: translateY(60%);
+  opacity: 0;
+  z-index: 3;
+  text-align: center;
+  color: #4a1206;
+  font-size: max(2.7cqw, 12px);
+  background: linear-gradient(180deg, #fff7e6, #f1dfbc);
+  border: 0.3cqw solid var(--gold-deep);
+  border-radius: 3.5cqw;
+  box-shadow: 0 1cqw 3cqw rgba(0, 0, 0, 0.55);
+  transition: transform 0.3s ease, opacity 0.3s ease;
+  pointer-events: none;
+}
+
+.toast.is-visible {
+  transform: none;
+  opacity: 1;
+}
+
+.preview-notice {
+  position: absolute;
+  left: 50%;
+  top: 1.9%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 0.2cqw 2.4cqw;
+  white-space: nowrap;
+  font-size: max(2.3cqw, 11px);
+  color: #1d1300;
+  background: var(--gold);
+  border-radius: 99px;
+  z-index: 2;
+}
+
+.preview-notice a {
+  margin-left: 1.5cqw;
+  color: inherit;
+  font-weight: 500;
+}
+
+.utilities {
+  position: absolute;
+  right: 3.4%;
+  bottom: 2.6%;
   display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0, 0, 0, 0.5);
-  color: #fff;
-  font-family: "Helvetica Neue", Arial, sans-serif;
-  font-size: 14px;
-  border-radius: 12px;
+  gap: 1.2cqw;
+}
+
+.utility-button {
+  width: max(8cqw, 44px);
+  height: max(8cqw, 44px);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 0.3cqw solid var(--gold);
+  background: linear-gradient(180deg, #c81f29, var(--red-deep));
+  color: var(--cream);
+  box-shadow: 0 0.6cqw 1.6cqw rgba(0, 0, 0, 0.5);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: max(4cqw, 18px);
+  cursor: pointer;
+}
+
+.utility-button svg {
+  width: 55%;
+  height: 55%;
+  fill: currentColor;
+}
+
+.utility-button:hover {
+  filter: brightness(1.15);
+}
+
+.utility-button:focus-visible,
+.card-close:focus-visible,
+.card-continue:focus-visible,
+.preview-notice a:focus-visible {
+  outline: 3px solid #ffffff;
+  outline-offset: 2px;
+}
+
+.sound-off { display: none; }
+#sound-button[aria-pressed="false"] .sound-waves { display: none; }
+#sound-button[aria-pressed="false"] .sound-off { display: block; }
+
+/* ---------- Story card and guide (native dialogs) ---------- */
+
+.card {
+  --ink: #3a2314;
+  width: min(92vw, 28rem);
+  max-height: min(94dvh, 46rem);
+  padding: 0;
+  overflow: auto;
+  color: var(--ink);
+  background: linear-gradient(180deg, #fff8e8, #f3e2c0);
+  border: 3px solid var(--gold-deep);
+  border-radius: 1.1rem;
+  box-shadow: 0 0 0 1px #f3d27c, 0 0 3.5rem rgba(240, 193, 96, 0.3), 0 2rem 4rem rgba(0, 0, 0, 0.7);
+}
+
+.card::backdrop {
+  background: rgba(3, 9, 13, 0.84);
+}
+
+.card[open] {
+  animation: card-in 0.45s cubic-bezier(0.2, 0.9, 0.3, 1.15);
+}
+
+.card[open]::backdrop {
+  animation: fade-in 0.4s ease;
+}
+
+.card-body {
+  position: relative;
+}
+
+.card-close {
+  position: absolute;
+  top: 0.7rem;
+  right: 0.7rem;
+  z-index: 2;
+  width: 2.75rem;
+  height: 2.75rem;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  background: linear-gradient(180deg, #c81f29, var(--red-deep));
+  color: var(--cream);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 0.2rem 0.6rem rgba(0, 0, 0, 0.45);
+}
+
+/* The painting. Until it loads, and if it never does, a plain panel with
+   the day's emoji stands in. */
+.card-hero {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, #2a6a48, #0d2a1e 75%);
+  border-bottom: 3px solid var(--gold-deep);
+  box-shadow: 0 1px 0 #f3d27c;
+}
+
+.card-emoji {
+  font-size: 4.5rem;
+  line-height: 1;
+  filter: drop-shadow(0 0.4rem 0.8rem rgba(0, 0, 0, 0.45));
+}
+
+.card-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+
+.card-hero.has-image .card-image {
+  opacity: 1;
+}
+
+.card-text {
+  padding: 0 1.5rem 1.4rem;
+  text-align: center;
+}
+
+/* A red tag that straddles the bottom edge of the painting */
+.card-kicker {
+  position: relative;
+  display: inline-block;
+  margin: -0.95rem 0 0.7rem;
+  padding: 0.28rem 1rem;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--cream);
+  background: linear-gradient(180deg, #c81f29, var(--red-deep));
+  border: 1.5px solid var(--gold);
+  border-radius: 99px;
+  box-shadow: 0 0.2rem 0.5rem rgba(0, 0, 0, 0.3);
+}
+
+.guide .card-kicker {
+  margin-top: 1.5rem;
+}
+
+.card-title {
+  margin: 0 0 0.35rem;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: clamp(1.6rem, 6.4vw, 2rem);
+  line-height: 1.12;
+  color: var(--red);
+  text-wrap: balance;
+}
+
+.card-place {
+  margin: 0 0 0.9rem;
+  font-size: 0.74rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: #1d4a33;
+}
+
+.card-place::before,
+.card-place::after {
+  content: "";
+  display: inline-block;
+  width: 1.6rem;
+  height: 1px;
+  margin: 0 0.6rem;
+  vertical-align: middle;
+  background: var(--gold-deep);
+}
+
+.card-story {
+  margin: 0 0 1.1rem;
+  font-size: 0.98rem;
+  font-weight: 400;
+  line-height: 1.65;
+  text-align: left;
+}
+
+.card-try {
+  margin: 0 0 1.2rem;
+  padding: 0.8rem 1rem 0.9rem;
+  text-align: left;
+  color: var(--cream);
+  background: linear-gradient(180deg, #17432f, #0f2f21);
+  border: 1.5px solid var(--gold-deep);
+  border-radius: 0.8rem;
+}
+
+.card-try-label {
+  margin: 0 0 0.2rem;
+  font-family: var(--font-script);
+  font-size: 1.05rem;
+  color: var(--gold);
+}
+
+.card-try-text {
+  margin: 0;
+  font-size: 0.93rem;
+  line-height: 1.55;
+}
+
+.card-continue {
+  display: block;
+  width: 100%;
+  min-height: 2.9rem;
+  padding: 0.45rem 1rem 0.6rem;
+  font-family: var(--font-script);
+  font-size: 1.25rem;
+  color: var(--cream);
+  background: linear-gradient(180deg, #d22630, var(--red) 55%, var(--red-deep));
+  border: 2px solid var(--gold);
+  border-radius: 99px;
+  box-shadow: 0 0.25rem 0.7rem rgba(0, 0, 0, 0.3);
+  cursor: pointer;
+}
+
+.card-continue:hover,
+.card-close:hover {
+  filter: brightness(1.12);
+}
+
+.card .card-close:focus-visible,
+.card .card-continue:focus-visible {
+  outline: 3px solid #1d4a33;
+  outline-offset: 2px;
+}
+
+.guide-list {
+  margin: 0 0 1.25rem;
+  padding-left: 1.2rem;
+  font-size: 0.93rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.guide-list li {
+  margin-bottom: 0.5rem;
+}
+
+.guide-list li::marker {
+  color: var(--red);
+}
+
+.guide-list strong {
+  font-weight: 500;
+  color: var(--red-deep);
+}
+
+@media (max-height: 800px) {
+  .card-hero {
+    aspect-ratio: 5 / 2;
+  }
+
+  .card-story {
+    font-size: 0.93rem;
+    line-height: 1.55;
+  }
+}
+
+.noscript {
+  position: fixed;
+  inset: auto 0 0 0;
+  margin: 0;
+  padding: 1rem;
+  text-align: center;
+  background: #000;
+}
+
+@keyframes card-in {
+  from { transform: translateY(1.5rem) scale(0.94); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
