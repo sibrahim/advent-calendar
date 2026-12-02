@@ -2,8 +2,10 @@
    so the page needs no image files. Coordinates are fractions of the 2:3 stage.
 
    Depth order, back to front:
-     main canvas  : the background painting if one loads, otherwise a
-                    code-drawn sky, moon, hills, village and tree; then far
+     main canvas  : the background painting if one loads, with its chimney
+                    smoke moving and its street lamps wavering, otherwise a
+                    code-drawn sky, moon,
+                    hills, village and tree; then far
                     snowfall (hidden where the tree stands, so it passes
                     behind it), star glow and fairy lights
      DOM          : ornaments
@@ -39,6 +41,54 @@
     { y: 0.87, half: 0.465 },
     { y: 0.915, half: 0.2 }
   ];
+  /* Chimney smoke in the background painting: each plume is traced from the
+     chimney's mouth to its top, as points along its middle with the smoke's
+     half-width at each. x and y are fractions of the stage; radius is a
+     fraction of its width. Only the painting inside these shapes moves. */
+  const PAINTED_SMOKE = [
+    {
+      phase: 0,
+      spine: [
+        { x: 0.0762, y: 0.3887, radius: 0.0088 },
+        { x: 0.0859, y: 0.3763, radius: 0.0215 },
+        { x: 0.0977, y: 0.3659, radius: 0.0312 },
+        { x: 0.1152, y: 0.3516, radius: 0.0312 },
+        { x: 0.1270, y: 0.3372, radius: 0.0312 },
+        { x: 0.1445, y: 0.3229, radius: 0.0293 },
+        { x: 0.1611, y: 0.3086, radius: 0.0273 },
+        { x: 0.1709, y: 0.2943, radius: 0.0215 },
+        { x: 0.1758, y: 0.2839, radius: 0.0137 }
+      ]
+    },
+    {
+      phase: 0.37,
+      spine: [
+        { x: 0.9326, y: 0.4440, radius: 0.0078 },
+        { x: 0.9346, y: 0.4349, radius: 0.0137 },
+        { x: 0.9355, y: 0.4232, radius: 0.0195 },
+        { x: 0.9453, y: 0.4115, radius: 0.0234 },
+        { x: 0.9590, y: 0.4004, radius: 0.0254 },
+        { x: 0.9717, y: 0.3893, radius: 0.0254 },
+        { x: 0.9844, y: 0.3776, radius: 0.0234 },
+        { x: 0.9941, y: 0.3659, radius: 0.0195 }
+      ]
+    }
+  ];
+  /* How far painted smoke strays from where it was painted: sway as a
+     fraction of the stage width, lift as a fraction of its height. The
+     smoke is redrawn in slices `slice` canvas pixels tall. */
+  const SMOKE_REACH = { sway: 0.006, lift: 0.014, slice: 2 };
+  /* The two street lamps in the background painting: the middle of each
+     lantern, the reach of its glass and of the warm light around it. x and y
+     are fractions of the stage; glass and halo are fractions of its width. */
+  const PAINTED_LAMPS = [
+    { x: 0.0684, y: 0.5111, glass: 0.05, halo: 0.13, phase: 0 },
+    { x: 0.9668, y: 0.5371, glass: 0.046, halo: 0.12, phase: 0.41 }
+  ];
+  /* How much a lamp at its brightest adds: `glass` is the share of the
+     painted lantern's own light added back onto it, `halo` the strength of
+     the warm light around it. */
+  const LAMP_REACH = { glass: 0.3, halo: 0.12 };
   const BULB_COLOURS = ["#ffe6b0", "#ffe6b0", "#ffd27a", "#ff9a9a", "#b9dcff"];
   const MOON = { x: 0.118, y: 0.17, radius: 0.047, thinnestCrescent: 0.07 };
   const HOUSES = [
@@ -118,14 +168,20 @@
   const FAR_SNOW = { seed: 404, radius: [0.0014, 0.0034], fall: [0.014, 0.034], sway: [0.004, 0.014], alpha: [0.3, 0.65], ground: [0.74, 0.86] };
   const NEAR_SNOW = { seed: 909, radius: [0.0032, 0.0074], fall: [0.045, 0.105], sway: [0.008, 0.024], alpha: [0.75, 1], ground: [0.895, 0.97] };
 
-  const loadImage = (src, onLoad) => {
-    if (!src) return;
+  /* Reports the image once it has loaded, or null if there is none to load
+     or it fails. */
+  const loadImage = (src, onSettled) => {
+    if (!src) {
+      onSettled(null);
+      return;
+    }
     const image = new Image();
-    image.onload = () => onLoad(image);
+    image.onload = () => onSettled(image);
+    image.onerror = () => onSettled(null);
     image.src = src;
   };
 
-  const create = ({ canvas, frontCanvas, tree, perches, reducedMotion, backgroundSrc }) => {
+  const create = ({ canvas, frontCanvas, tree, perches, reducedMotion, backgroundSrc, onBackgroundSettled = () => {} }) => {
     const ctx = canvas.getContext("2d");
     const front = frontCanvas.getContext("2d");
     const backLayer = document.createElement("canvas");
@@ -150,6 +206,12 @@
     /* Set once the painting has loaded. Until then, and if it never loads,
        the code-drawn scene is shown. */
     const art = { image: null };
+    /* The moving copies of the painted chimney smoke, rebuilt for each
+       canvas size. */
+    const smoke = { plumes: [] };
+    /* The glowing copies of the painted street lamps, rebuilt whenever the
+       background is repainted. */
+    const lamps = { lit: [] };
     const view = {
       width: 0,
       height: 0,
@@ -452,6 +514,164 @@
       c.fill();
     };
 
+    /* ---------- Chimney smoke ---------- */
+
+    /* The smoke is animated by moving the painting itself, so the brushwork
+       stays exactly as painted. Each plume is cut into thin horizontal
+       slices of the background. A slice is redrawn a little to one side
+       (sway) and from a little lower down its plume (lift), by amounts that
+       calendar-core.js gives for its height and the time. A soft mask in
+       the shape of the plume fades the moving copy into the still painting
+       around it. */
+    const softStamp = (c, x, y, radius) => {
+      const glow = c.createRadialGradient(x, y, 0, x, y, radius);
+      glow.addColorStop(0, "rgba(255, 255, 255, 0.4)");
+      glow.addColorStop(0.55, "rgba(255, 255, 255, 0.22)");
+      glow.addColorStop(1, "rgba(255, 255, 255, 0)");
+      c.fillStyle = glow;
+      c.beginPath();
+      c.arc(x, y, radius, 0, TAU);
+      c.fill();
+    };
+
+    const buildPlume = ({ phase, spine }) => {
+      const mouth = spine[0];
+      const tip = spine[spine.length - 1];
+      const left = Math.floor(Math.min(...spine.map((point) => px(point.x - point.radius))));
+      const right = Math.ceil(Math.max(...spine.map((point) => px(point.x + point.radius))));
+      const top = Math.floor(Math.min(...spine.map((point) => py(point.y) - px(point.radius))));
+      const bottom = Math.ceil(py(mouth.y));
+      const width = Math.max(1, right - left);
+      const height = Math.max(1, bottom - top);
+      const layer = document.createElement("canvas");
+      const mask = document.createElement("canvas");
+      [layer, mask].forEach((surface) => {
+        surface.width = width;
+        surface.height = height;
+      });
+      const m = mask.getContext("2d");
+      const STAMPS = 8;
+      m.globalCompositeOperation = "lighter";
+      spine.slice(1).forEach((to, index) => {
+        const from = spine[index];
+        times(STAMPS).forEach((step) => {
+          const along = step / STAMPS;
+          softStamp(
+            m,
+            px(from.x + (to.x - from.x) * along) - left,
+            py(from.y + (to.y - from.y) * along) - top,
+            px(from.radius + (to.radius - from.radius) * along)
+          );
+        });
+      });
+      const slices = times(Math.ceil(height / SMOKE_REACH.slice)).map((index) => {
+        const y = index * SMOKE_REACH.slice;
+        const rise = Math.max(0, Math.min(1, (bottom - y - top) / (bottom - py(tip.y))));
+        return { y, rise, freedom: core.smokeFreedom(rise) };
+      });
+      return {
+        phase,
+        left,
+        top,
+        width,
+        layer,
+        mask,
+        slices,
+        /* The lowest row a slice may be copied from: just above the chimney. */
+        floor: bottom - SMOKE_REACH.slice,
+        /* Canvas pixels the plume leans sideways for each pixel it rises. */
+        lean: (px(tip.x) - px(mouth.x)) / (py(mouth.y) - py(tip.y))
+      };
+    };
+
+    const paintPlume = (c, plume, time) => {
+      const g = plume.layer.getContext("2d");
+      const swayReach = px(SMOKE_REACH.sway);
+      const liftReach = py(SMOKE_REACH.lift);
+      g.globalCompositeOperation = "source-over";
+      g.clearRect(0, 0, plume.width, plume.layer.height);
+      core.smokeLayers({ seconds: time, phase: plume.phase }).forEach((copy, index) => {
+        /* The second copy is laid over the first at its own strength, which
+           leaves the first showing at the remainder. */
+        g.globalAlpha = index === 0 ? 1 : copy.weight;
+        plume.slices.forEach((slice) => {
+          const lift = (copy.shift - 0.5) * liftReach * slice.freedom;
+          const sway = core.smokeSway({ rise: slice.rise, seconds: time, phase: plume.phase }) * swayReach;
+          g.drawImage(
+            backLayer,
+            plume.left - sway - lift * plume.lean,
+            Math.min(plume.top + slice.y + lift, plume.floor),
+            plume.width,
+            SMOKE_REACH.slice,
+            0,
+            slice.y,
+            plume.width,
+            SMOKE_REACH.slice
+          );
+        });
+      });
+      g.globalAlpha = 1;
+      g.globalCompositeOperation = "destination-in";
+      g.drawImage(plume.mask, 0, 0);
+      c.drawImage(plume.layer, plume.left, plume.top);
+    };
+
+    const paintSmoke = (c, time) => smoke.plumes.forEach((plume) => paintPlume(c, plume, time));
+
+    /* ---------- Street lamps ---------- */
+
+    /* A lamp wavers by adding light to the painting. `glass` is a copy of
+       the painted lantern, faded out towards its edge; added back onto
+       itself it brightens the lit panes and leaves the dark frame alone, so
+       the brushwork shows through. `halo` is a soft warm glow around it. */
+    const fadedDisc = (size, paint) => {
+      const disc = document.createElement("canvas");
+      disc.width = size;
+      disc.height = size;
+      const c = disc.getContext("2d");
+      paint(c);
+      const fade = c.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+      fade.addColorStop(0, "rgba(0, 0, 0, 1)");
+      fade.addColorStop(0.5, "rgba(0, 0, 0, 0.85)");
+      fade.addColorStop(1, "rgba(0, 0, 0, 0)");
+      c.globalCompositeOperation = "destination-in";
+      c.fillStyle = fade;
+      c.fillRect(0, 0, size, size);
+      return disc;
+    };
+
+    const buildLamp = ({ x, y, glass, halo, phase }) => {
+      const glassSize = Math.max(2, Math.round(px(glass) * 2));
+      const haloSize = Math.max(2, Math.round(px(halo) * 2));
+      return {
+        phase,
+        glass: fadedDisc(glassSize, (c) =>
+          c.drawImage(backLayer, px(x) - glassSize / 2, py(y) - glassSize / 2, glassSize, glassSize, 0, 0, glassSize, glassSize)
+        ),
+        glassX: px(x) - glassSize / 2,
+        glassY: py(y) - glassSize / 2,
+        halo: fadedDisc(haloSize, (c) => {
+          c.fillStyle = "#ffb45a";
+          c.fillRect(0, 0, haloSize, haloSize);
+        }),
+        haloX: px(x) - haloSize / 2,
+        haloY: py(y) - haloSize / 2
+      };
+    };
+
+    const paintLamps = (c, time) => {
+      c.save();
+      c.globalCompositeOperation = "lighter";
+      lamps.lit.forEach((lamp) => {
+        const glow = core.lampGlow({ seconds: time, phase: lamp.phase });
+        c.globalAlpha = LAMP_REACH.halo * glow;
+        c.drawImage(lamp.halo, lamp.haloX, lamp.haloY);
+        c.globalAlpha = LAMP_REACH.glass * glow;
+        c.drawImage(lamp.glass, lamp.glassX, lamp.glassY);
+      });
+      c.restore();
+    };
+
     /* ---------- Per-frame painting ---------- */
 
     const paintStars = (c, time) => {
@@ -713,6 +933,8 @@
     const paintFrame = (time) => {
       if (view.width === 0) return;
       ctx.drawImage(backLayer, 0, 0);
+      if (art.image && !reducedMotion) paintSmoke(ctx, time);
+      if (art.image && !reducedMotion) paintLamps(ctx, time);
       if (!art.image) paintStars(ctx, time);
       paintFarSnow(ctx, time);
       paintStarGlow(ctx, time);
@@ -767,6 +989,7 @@
       if (view.width === 0) return;
       paintBackLayer();
       paintTreeLayer();
+      lamps.lit = art.image ? PAINTED_LAMPS.map(buildLamp) : [];
       if (reducedMotion || !loop.running) paintFrame(0);
     };
 
@@ -779,6 +1002,7 @@
         surface.width = view.width;
         surface.height = view.height;
       });
+      smoke.plumes = view.width === 0 ? [] : PAINTED_SMOKE.map(buildPlume);
       refresh();
     };
 
@@ -787,15 +1011,19 @@
       refresh();
     };
 
-    loadImage(backgroundSrc, (image) => {
-      art.image = image;
-      refresh();
-    });
-
     new ResizeObserver(resize).observe(canvas);
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : start()));
     resize();
     start();
+
+    /* The caller hears that the background has settled only after the
+       painting, if there is one, is on the canvas. */
+    loadImage(backgroundSrc, (image) => {
+      art.image = image;
+      refresh();
+      paintFrame(loop.last);
+      onBackgroundSettled();
+    });
 
     return { setState, shake };
   };

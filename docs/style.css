@@ -79,6 +79,27 @@ body {
   display: block;
 }
 
+/* ---------- First-screen veil ---------- */
+
+/* The scene waits behind the frame until its paintings are ready, then
+   fades in, so the code-drawn stand-ins are not seen being replaced. The
+   page starts veiled in the markup and app.js lifts the veil. Visibility,
+   not display, so the canvases keep their size while hidden. */
+.stage > .scene,
+.stage > .banner,
+.stage > .plaque,
+.stage > .tree {
+  transition: opacity 0.6s ease;
+}
+
+.stage.is-loading > .scene,
+.stage.is-loading > .banner,
+.stage.is-loading > .plaque,
+.stage.is-loading > .tree {
+  opacity: 0;
+  visibility: hidden;
+}
+
 /* ---------- Title ribbon ---------- */
 
 .banner {
@@ -235,10 +256,12 @@ body {
   outline-offset: 0.2cqw;
 }
 
+/* --scale (set by app.js) makes ornaments higher up the tree a little
+   smaller. The button around each one stays a full-size tap target. */
 .bauble {
   position: relative;
-  width: 74%;
-  height: 74%;
+  width: calc(74% * var(--scale, 1));
+  height: calc(74% * var(--scale, 1));
   display: grid;
   place-items: center;
   border-radius: 50%;
@@ -280,7 +303,7 @@ body {
   transform: translate(calc(var(--nudge-x, 0) * 1em), calc(var(--nudge-y, 0) * 1em));
   font-family: var(--font-script);
   font-weight: 400;
-  font-size: 5.3cqw;
+  font-size: calc(5.3cqw * var(--scale, 1));
   line-height: 1;
   color: var(--ink);
   text-shadow: 0 0.15cqw 0.2cqw rgba(30, 14, 0, 0.75), 0 0 0.8cqw rgba(0, 0, 0, 0.35);

@@ -9,6 +9,8 @@
   const LAYOUT_SEED = 2512;
   const TONES = ["red", "green", "cream"];
   const ART_PATH = "assets/images/ornaments";
+  const BACKGROUND_SRC = "assets/images/background.jpg";
+  const RIBBON_SRC = "assets/images/ui/banner.png";
   const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const SOUND_KEY = "advent-calendar:sound";
   const OPEN_DELAY_MS = 450;
@@ -52,6 +54,7 @@
   };
 
   const elements = {
+    stage: byId("stage"),
     tree: byId("tree"),
     plaqueHeadline: byId("plaque-headline"),
     plaqueDetail: byId("plaque-detail"),
@@ -74,6 +77,27 @@
 
   const layout = core.treeLayout({ seed: LAYOUT_SEED });
 
+  /* ---------- First-screen veil ---------- */
+
+  /* The page starts veiled (index.html). The veil lifts once the background,
+     the ribbon and every ornament have each loaded or failed, or at the wait
+     limit, whichever comes first. The limit is set before anything else runs
+     so that the page is always revealed. */
+  const veil = {
+    awaited: core.awaitArt({ scenery: [BACKGROUND_SRC, RIBBON_SRC], days: layout.map((slot) => slot.day) })
+  };
+
+  const liftVeilIf = (timedOut) => {
+    if (core.sceneRevealed({ awaited: veil.awaited, timedOut })) elements.stage.classList.remove("is-loading");
+  };
+
+  const settleArt = (source) => {
+    veil.awaited = core.artSettled(veil.awaited, source);
+    liftVeilIf(false);
+  };
+
+  setTimeout(() => liftVeilIf(true), core.ART_WAIT_MS);
+
   const scene = root.AdventScene.create({
     canvas: byId("scene"),
     frontCanvas: byId("snow-front"),
@@ -83,10 +107,11 @@
       kind: slot.kind,
       x: slot.x,
       y: slot.y,
-      radius: (slot.kind === "star" ? core.STAR_SIZE : core.ORNAMENT_SIZE) / 2
+      radius: slot.size / 2
     })),
     reducedMotion,
-    backgroundSrc: "assets/images/background.jpg"
+    backgroundSrc: BACKGROUND_SRC,
+    onBackgroundSettled: () => settleArt(BACKGROUND_SRC)
   });
 
   /* ---------- Sound: two small synthesised tones, no audio files ---------- */
@@ -121,6 +146,8 @@
 
   const playLocked = () => playTone({ frequency: 190, duration: 0.18, volume: 0.12, type: "triangle" });
 
+  const SOUNDS = { chime: playChime, locked: playLocked };
+
   /* ---------- Rendering ---------- */
 
   const statusOf = (day) =>
@@ -135,8 +162,14 @@
     art.className = "bauble-art";
     art.alt = "";
     art.draggable = false;
-    art.addEventListener("load", () => button.classList.add("has-art"));
-    art.addEventListener("error", () => button.classList.remove("has-art"));
+    art.addEventListener("load", () => {
+      button.classList.add("has-art");
+      settleArt(core.ornamentArt(Number(button.dataset.day)));
+    });
+    art.addEventListener("error", () => {
+      button.classList.remove("has-art");
+      settleArt(core.ornamentArt(Number(button.dataset.day)));
+    });
     return art;
   };
 
@@ -164,6 +197,7 @@
     button.dataset.tone = toneFor(slot.day);
     button.style.setProperty("--x", slot.x);
     button.style.setProperty("--y", slot.y);
+    button.style.setProperty("--scale", slot.scale);
     bauble.className = "bauble";
     bauble.append(createArt(button));
     number.className = "day-number";
@@ -240,11 +274,14 @@
       : `Preview: ${today.day} ${MONTHS[today.month - 1]} ${today.year}`;
   };
 
+  /* How far this device's clock is ahead of UTC on the evening of a day. */
+  const eveningOffset = ({ year, month, day }) => -new Date(year, month - 1, day, 21).getTimezoneOffset();
+
   const renderScene = () => {
     const openedNow = dayButtons.filter((button) => button.dataset.status === "opened").length;
     scene.setState({
       progress: openedNow / core.TOTAL_DAYS,
-      moon: core.moonPhase(app.clock.today),
+      moon: core.moonPhase(app.clock.today, { utcOffsetMinutes: eveningOffset(app.clock.today) }),
       starLit: statusOf(core.TOTAL_DAYS) === "opened"
     });
   };
@@ -304,10 +341,10 @@
     refreshClock();
     const status = statusOf(day);
     scene.shake(day);
+    SOUNDS[core.pressSound(status)]();
     if (status === "locked") {
       replayAnimation(button, "is-refused");
       showToast(core.lockedMessage({ day, today: app.clock.today }));
-      playLocked();
       return;
     }
     clearTimeout(app.cardTimer);
@@ -318,7 +355,6 @@
     rememberOpened(day);
     render();
     replayAnimation(button, "is-opening");
-    playChime();
     app.cardTimer = setTimeout(() => showCard(day, button), reducedMotion ? 0 : OPEN_DELAY_MS);
   };
 
@@ -346,8 +382,12 @@
 
   /* The painted velvet ribbon replaces the CSS-drawn one once it has loaded. */
   const ribbon = new Image();
-  ribbon.addEventListener("load", () => byId("banner").classList.add("has-art"));
-  ribbon.src = "assets/images/ui/banner.png";
+  ribbon.addEventListener("load", () => {
+    byId("banner").classList.add("has-art");
+    settleArt(RIBBON_SRC);
+  });
+  ribbon.addEventListener("error", () => settleArt(RIBBON_SRC));
+  ribbon.src = RIBBON_SRC;
 
   elements.tree.append(...dayButtons);
   wireDialog(elements.card, ["card-close", "card-continue"]);
