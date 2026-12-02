@@ -438,6 +438,24 @@
 
   const pressSound = (status) => (status === "locked" ? "locked" : "chime");
 
+  /* What to do with the page's audio output before playing a sound:
+     "play" through it, "wake" it first, or "renew" it (replace it with a
+     new one).
+
+     - Browsers put audio to sleep ("suspended") until the page is touched,
+       and iOS pauses it ("interrupted") during a call. Both can be woken.
+     - On an iPhone the calendar went silent until Safari was restarted.
+       The cause is not confirmed. The suspicion is that audio made before
+       the page was hidden (phone locked, another app or tab opened) stays
+       silent afterwards, so audio is renewed after the page has been
+       hidden, whatever state it reports. */
+  const AUDIO_ASLEEP = ["suspended", "interrupted"];
+
+  const audioStep = ({ state, hiddenSinceMade }) => {
+    if (hiddenSinceMade || state === "closed") return "renew";
+    return AUDIO_ASLEEP.includes(state) ? "wake" : "play";
+  };
+
   const sleeps = (count) => `${count} ${count === 1 ? "sleep" : "sleeps"}`;
 
   const plaqueText = (state) => {
@@ -497,6 +515,7 @@
     smokeLayers,
     lampGlow,
     pressSound,
+    audioStep,
     plaqueText,
     lockedMessage,
     cardKicker,
