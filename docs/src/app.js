@@ -49,6 +49,10 @@
     lastOpener: null,
     toastTimer: 0,
     cardTimer: 0,
+    video: null,
+    episode: null,
+    playOpener: null,
+    playAttempt: 0,
     audio: null,
     audioHidden: false,
     audioUsedAt: 0,
@@ -75,7 +79,12 @@
     cardPlace: byId("card-place"),
     cardStory: byId("card-story"),
     cardTryLabel: byId("card-try-label"),
-    cardTry: byId("card-try")
+    cardTry: byId("card-try"),
+    cardPlay: byId("card-play"),
+    cardNorthPole: byId("card-north-pole"),
+    player: byId("player"),
+    playerVideo: byId("player-video"),
+    playerCaption: byId("player-caption")
   };
 
   const layout = core.treeLayout({ seed: LAYOUT_SEED });
@@ -396,7 +405,38 @@
     elements.cardStory.textContent = entry.story;
     elements.cardTryLabel.textContent = core.tryLabel(entry);
     elements.cardTry.textContent = entry.tryThis;
+    app.video = core.cardVideo({ entry, soundOn: app.soundOn });
+    elements.cardPlay.hidden = !app.video;
+    elements.cardPlay.setAttribute("aria-label", app.video ? app.video.label : "");
+    app.episode = core.northPoleEpisode({ entry, soundOn: app.soundOn });
+    elements.cardNorthPole.hidden = !app.episode;
     if (!elements.card.open) elements.card.showModal();
+    elements.card.scrollTop = 0;
+  };
+
+  const closePlayer = () => {
+    if (elements.player.open) elements.player.close();
+  };
+
+  /* play() is called inside the press itself, with nothing awaited before
+     it; a phone refuses sound from a video started any later. */
+  const play = ({ clip, opener }) => {
+    if (!clip) return;
+    app.playOpener = opener;
+    elements.playerCaption.textContent = clip.caption;
+    elements.playerCaption.hidden = !clip.caption;
+    elements.playerVideo.poster = clip.poster;
+    elements.playerVideo.muted = clip.muted;
+    elements.playerVideo.src = clip.src;
+    elements.player.showModal();
+    app.playAttempt += 1;
+    const attempt = app.playAttempt;
+    const started = elements.playerVideo.play();
+    /* A refusal that arrives after the visitor has left, or pressed play
+       again, belongs to an earlier press and must not close this one. */
+    if (started) started.catch(() => {
+      if (attempt === app.playAttempt) closePlayer();
+    });
   };
 
   const rememberOpened = (day) => {
@@ -458,8 +498,22 @@
   ribbon.src = RIBBON_SRC;
 
   elements.tree.append(...dayButtons);
-  wireDialog(elements.card, ["card-close", "card-continue"]);
+  wireDialog(elements.card, ["card-continue"]);
   wireDialog(elements.guide, ["guide-close", "guide-continue"]);
+
+  elements.cardPlay.addEventListener("click", () => play({ clip: app.video, opener: elements.cardPlay }));
+  elements.cardNorthPole.addEventListener("click", () => play({ clip: app.episode, opener: elements.cardNorthPole }));
+  byId("player-close").addEventListener("click", closePlayer);
+  elements.playerVideo.addEventListener("ended", closePlayer);
+  elements.playerVideo.addEventListener("error", closePlayer);
+  elements.player.addEventListener("close", () => {
+    if (elements.player.open) return;
+    app.playAttempt += 1;
+    elements.playerVideo.pause();
+    elements.playerVideo.removeAttribute("src");
+    elements.playerVideo.load();
+    (app.playOpener || elements.cardPlay).focus();
+  });
 
   elements.guideButton.addEventListener("click", () => {
     app.lastOpener = elements.guideButton;

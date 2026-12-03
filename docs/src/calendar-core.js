@@ -520,6 +520,32 @@
 
   const tryLabel = ({ adultHelp }) => (adultHelp ? "Try this with a grown-up" : "Try this today");
 
+  /* What the card's play button and the player need, or null for a day
+     without a video. The video follows the calendar's sound setting, and
+     the player shows no line of story over it. */
+  const cardVideo = ({ entry, soundOn }) =>
+    entry.cardVideo
+      ? {
+          src: entry.cardVideo,
+          poster: entry.cardVideoPoster || "",
+          muted: !soundOn,
+          caption: "",
+          label: `Play the video for ${entry.title}`
+        }
+      : null;
+
+  /* The day's North Pole episode for the player, or null unless the day
+     names both a clip and its line of story. */
+  const northPoleEpisode = ({ entry, soundOn }) =>
+    entry.northPoleVideo && entry.northPoleLine
+      ? {
+          src: entry.northPoleVideo,
+          poster: entry.northPolePoster || "",
+          muted: !soundOn,
+          caption: entry.northPoleLine
+        }
+      : null;
+
   const dayLabel = ({ day, status, today }) => {
     if (status === "locked") {
       return `December ${day}, locked. Opens in ${sleeps(sleepsUntilDay({ day, today }))}`;
@@ -566,6 +592,8 @@
     cardKicker,
     dayLabel,
     previewNotice,
-    tryLabel
+    tryLabel,
+    cardVideo,
+    northPoleEpisode
   };
 });

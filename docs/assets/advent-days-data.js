@@ -13,12 +13,29 @@
    tryThis    One activity, 8 to 22 words.
    adultHelp  true when the activity needs a grown-up (a flame, a blade, hot
               water or wheels). The activity must then say "grown-up", and
-              the card heads it "Try this with a grown-up". */
+              the card heads it "Try this with a grown-up".
+   cardVideo  Optional. A short portrait video of the scene. The card then
+              shows a play button. At most 2 MB; README has the encoding
+              command.
+   cardVideoPoster  The video's first frame, shown while the video loads.
+              Needed whenever cardVideo is set.
+   northPoleLine  Optional. One line of the North Pole story for this day:
+              8 to 30 words, no sentence longer than 18 words. With
+              northPoleVideo it gives the card a "Meanwhile, at the North
+              Pole" button, and the line is shown over the clip.
+   northPoleVideo  The day's North Pole clip, named after the day:
+              assets/videos/north-pole/day-NN.mp4. At most 2 MB.
+   northPolePoster  The clip's first frame: the same name ending in .jpg. */
 const ADVENT_DAYS_DATA = {
   days: [
     {
       day: 1,
       cardImage: "assets/images/cards/day-01.jpg",
+      cardVideo: "assets/videos/cards/day-01.mp4",
+      cardVideoPoster: "assets/videos/cards/day-01.jpg",
+      northPoleLine: "A bell rings in the workshop. The elves open the first little drawer of a big wooden calendar.",
+      northPoleVideo: "assets/videos/north-pole/day-01.mp4",
+      northPolePoster: "assets/videos/north-pole/day-01.jpg",
       imageAlt: "A paper advent calendar with tiny open doors beside a lit candle and a door marked with chalk lines.",
       title: "The First Door",
       emoji: "🚪",
@@ -30,6 +47,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 2,
       cardImage: "assets/images/cards/day-02.jpg",
+      cardVideo: "assets/videos/cards/day-02.mp4",
+      cardVideoPoster: "assets/videos/cards/day-02.jpg",
+      northPoleLine: "The first sacks of letters arrive. The mail elves sort them into tall, wobbly piles.",
+      northPoleVideo: "assets/videos/north-pole/day-02.mp4",
+      northPolePoster: "assets/videos/north-pole/day-02.jpg",
       imageAlt: "Red, green, and gold Christmas crackers on a dinner table, one pulled open with a paper crown and a toy drum.",
       title: "Pop Goes the Cracker",
       emoji: "🎉",
@@ -41,6 +63,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 3,
       cardImage: "assets/images/cards/day-03.jpg",
+      cardVideo: "assets/videos/cards/day-03.mp4",
+      cardVideoPoster: "assets/videos/cards/day-03.jpg",
+      northPoleLine: "Santa reads letters by the fire with his glasses on. He starts a very long list.",
+      northPoleVideo: "assets/videos/north-pole/day-03.mp4",
+      northPolePoster: "assets/videos/north-pole/day-03.jpg",
       imageAlt: "A small fir tree in an old-fashioned parlor, hung with red apples, nuts, and lit candles.",
       title: "Bringing the Tree Indoors",
       emoji: "🎄",
@@ -52,6 +79,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 4,
       cardImage: "assets/images/cards/day-04.jpg",
+      cardVideo: "assets/videos/cards/day-04.mp4",
+      cardVideoPoster: "assets/videos/cards/day-04.jpg",
+      northPoleLine: "Saws buzz and hammers tap. The elves are building wooden trains, one wheel at a time.",
+      northPoleVideo: "assets/videos/north-pole/day-04.mp4",
+      northPolePoster: "assets/videos/north-pole/day-04.jpg",
       imageAlt: "Bright red poinsettias in clay pots on a windowsill in a Mexican courtyard at dusk.",
       title: "The Christmas Eve Flower",
       emoji: "🌺",
@@ -63,6 +95,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 5,
       cardImage: "assets/images/cards/day-05.jpg",
+      cardVideo: "assets/videos/cards/day-05.mp4",
+      cardVideoPoster: "assets/videos/cards/day-05.jpg",
+      northPoleLine: "The reindeer wake from a long nap. They stretch, yawn, and crunch a pile of carrots.",
+      northPoleVideo: "assets/videos/north-pole/day-05.mp4",
+      northPolePoster: "assets/videos/north-pole/day-05.jpg",
       imageAlt: "A leather shoe and a wooden clog by a tiled fireplace, with a carrot and some hay.",
       title: "Shoes by the Fireplace",
       emoji: "👞",
@@ -74,6 +111,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 6,
       cardImage: "assets/images/cards/day-06.jpg",
+      cardVideo: "assets/videos/cards/day-06.mp4",
+      cardVideoPoster: "assets/videos/cards/day-06.jpg",
+      northPoleLine: "It is paint day in the workshop. One elf gets blue paint on both ears.",
+      northPoleVideo: "assets/videos/north-pole/day-06.mp4",
+      northPolePoster: "assets/videos/north-pole/day-06.jpg",
       imageAlt: "Two red boots on a snowy doorstep, filled with oranges, nuts, gingerbread, and candy.",
       title: "Saint Nicholas Day",
       emoji: "🎅",
@@ -85,6 +127,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 7,
       cardImage: "assets/images/cards/day-07.jpg",
+      cardVideo: "assets/videos/cards/day-07.mp4",
+      cardVideoPoster: "assets/videos/cards/day-07.jpg",
+      northPoleLine: "The elves hang lanterns along the snowy path to the barn. Now the reindeer can find their way home.",
+      northPoleVideo: "assets/videos/north-pole/day-07.mp4",
+      northPolePoster: "assets/videos/north-pole/day-07.jpg",
       imageAlt: "Rows of small candles and paper lanterns glowing along a street in Colombia at night.",
       title: "The Night of Little Candles",
       emoji: "🏮",
@@ -96,6 +143,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 8,
       cardImage: "assets/images/cards/day-08.jpg",
+      cardVideo: "assets/videos/cards/day-08.mp4",
+      cardVideoPoster: "assets/videos/cards/day-08.jpg",
+      northPoleLine: "Teddy bears get their stuffing today. Each one gets a hug before it goes on the shelf.",
+      northPoleVideo: "assets/videos/north-pole/day-08.mp4",
+      northPolePoster: "assets/videos/north-pole/day-08.jpg",
       imageAlt: "A log burning in a stone fireplace, with a chocolate log cake on the table in front.",
       title: "The Yule Log",
       emoji: "🔥",
@@ -107,6 +159,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 9,
       cardImage: "assets/images/cards/day-09.jpg",
+      cardVideo: "assets/videos/cards/day-09.mp4",
+      cardVideoPoster: "assets/videos/cards/day-09.jpg",
+      northPoleLine: "The kitchen smells of gingerbread. Mrs. Claus bakes a tray for the elves, and it is gone in a minute.",
+      northPoleVideo: "assets/videos/north-pole/day-09.mp4",
+      northPolePoster: "assets/videos/north-pole/day-09.jpg",
       imageAlt: "A white sponge cake with whipped cream and red strawberries, with snow outside the window.",
       title: "Strawberry Christmas Cake",
       emoji: "🍰",
@@ -118,6 +175,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 10,
       cardImage: "assets/images/cards/day-10.jpg",
+      cardVideo: "assets/videos/cards/day-10.mp4",
+      cardVideoPoster: "assets/videos/cards/day-10.jpg",
+      northPoleLine: "The reindeer practice their takeoffs. The young ones hop, wobble, and land in a snowbank.",
+      northPoleVideo: "assets/videos/north-pole/day-10.mp4",
+      northPolePoster: "assets/videos/north-pole/day-10.jpg",
       imageAlt: "A smiling old woman in a shawl flying on a broom over snowy rooftops under the stars.",
       title: "La Befana and Her Broom",
       emoji: "🧹",
@@ -129,6 +191,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 11,
       cardImage: "assets/images/cards/day-11.jpg",
+      cardVideo: "assets/videos/cards/day-11.mp4",
+      cardVideoPoster: "assets/videos/cards/day-11.jpg",
+      northPoleLine: "It is toy testing day. The elves ride every scooter and bounce every ball, just to be sure.",
+      northPoleVideo: "assets/videos/north-pole/day-11.mp4",
+      northPolePoster: "assets/videos/north-pole/day-11.jpg",
       imageAlt: "A small red sauna cabin with a glowing window in a snowy forest beside a frozen lake.",
       title: "A Warm Christmas Sauna",
       emoji: "🧖",
@@ -140,6 +207,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 12,
       cardImage: "assets/images/cards/day-12.jpg",
+      cardVideo: "assets/videos/cards/day-12.mp4",
+      cardVideoPoster: "assets/videos/cards/day-12.jpg",
+      northPoleLine: "The book elves stack new storybooks as high as the ceiling. Then they stop to read just one more page.",
+      northPoleVideo: "assets/videos/north-pole/day-12.mp4",
+      northPolePoster: "assets/videos/north-pole/day-12.jpg",
       imageAlt: "A red shoe with a wrapped treat on a snowy windowsill, beside books and a candle, under green northern lights.",
       title: "Yule Lads and Christmas Books",
       emoji: "🧦",
@@ -151,6 +223,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 13,
       cardImage: "assets/images/cards/day-13.jpg",
+      cardVideo: "assets/videos/cards/day-13.mp4",
+      cardVideoPoster: "assets/videos/cards/day-13.jpg",
+      northPoleLine: "Santa checks his list. Then he checks it again from the very top.",
+      northPoleVideo: "assets/videos/north-pole/day-13.mp4",
+      northPolePoster: "assets/videos/north-pole/day-13.jpg",
       imageAlt: "A leafy crown of lit candles beside a plate of golden saffron buns and a white gown with a red sash.",
       title: "Saint Lucia's Crown of Light",
       emoji: "👑",
@@ -162,6 +239,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 14,
       cardImage: "assets/images/cards/day-14.jpg",
+      cardVideo: "assets/videos/cards/day-14.mp4",
+      cardVideoPoster: "assets/videos/cards/day-14.jpg",
+      northPoleLine: "The elves take a break for a snowball game. Santa joins in, and he is not very good at it.",
+      northPoleVideo: "assets/videos/north-pole/day-14.mp4",
+      northPolePoster: "assets/videos/north-pole/day-14.jpg",
       imageAlt: "A stone church on a green hillside at sunrise, with people in white walking to it and a curved stick and ball in the grass.",
       title: "Genna and the Ganna Game",
       emoji: "🏑",
@@ -173,6 +255,11 @@ const ADVENT_DAYS_DATA = {
     {
       day: 15,
       cardImage: "assets/images/cards/day-15.jpg",
+      cardVideo: "assets/videos/cards/day-15.mp4",
+      cardVideoPoster: "assets/videos/cards/day-15.jpg",
+      northPoleLine: "The map elves unroll a huge map of the world. They mark snowy rooftops and sunny beaches too.",
+      northPoleVideo: "assets/videos/north-pole/day-15.mp4",
+      northPolePoster: "assets/videos/north-pole/day-15.jpg",
       imageAlt: "A decorated Christmas tree on a sunny beach, with a surfboard wrapped in tinsel and a picnic blanket.",
       title: "Christmas in the Summer Sun",
       emoji: "🌞",

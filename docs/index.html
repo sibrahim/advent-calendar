@@ -20,7 +20,7 @@
   <link rel="preload" as="image" href="assets/images/background.jpg" fetchpriority="high" />
   <link rel="preload" as="image" href="assets/images/ui/banner.png" />
 
-  <link rel="stylesheet" href="style.css?v=27" />
+  <link rel="stylesheet" href="style.css?v=29" />
 </head>
 <body>
   <main class="stage is-loading" id="stage">
@@ -61,8 +61,10 @@
   </main>
 
   <dialog class="card" id="card" aria-labelledby="card-title">
-    <article class="card-body">
-      <button class="card-close" id="card-close" type="button" aria-label="Close">×</button>
+    <article class="card-body" id="card-body" tabindex="-1" autofocus>
+      <button class="card-corner card-play" id="card-play" type="button" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M8 4.5v15L20 12z" /></svg>
+      </button>
       <div class="card-hero" id="card-hero">
         <span class="card-emoji" id="card-emoji" aria-hidden="true"></span>
         <img class="card-image" id="card-image" alt="" />
@@ -76,6 +78,7 @@
           <p class="card-try-label" id="card-try-label">Try this today</p>
           <p class="card-try-text" id="card-try"></p>
         </div>
+        <button class="card-north-pole" id="card-north-pole" type="button" hidden>Meanwhile, at the North Pole</button>
         <button class="card-continue" id="card-continue" type="button">Back to the tree</button>
       </div>
     </article>
@@ -83,7 +86,7 @@
 
   <dialog class="card guide" id="guide" aria-labelledby="guide-title">
     <article class="card-body">
-      <button class="card-close" id="guide-close" type="button" aria-label="Close">×</button>
+      <button class="card-corner" id="guide-close" type="button" aria-label="Close">×</button>
       <div class="card-text">
         <p class="card-kicker">A little guide</p>
         <h2 class="card-title" id="guide-title">One ornament a day</h2>
@@ -100,13 +103,19 @@
     </article>
   </dialog>
 
+  <dialog class="player" id="player" aria-label="Video of the scene">
+    <video class="player-video" id="player-video" playsinline preload="none"></video>
+    <p class="player-caption" id="player-caption" hidden></p>
+    <button class="card-continue player-close" id="player-close" type="button">Back to the card</button>
+  </dialog>
+
   <noscript>
     <p class="noscript">This calendar needs JavaScript to open its ornaments.</p>
   </noscript>
 
-  <script src="assets/advent-days-data.js?v=2"></script>
-  <script src="src/calendar-core.js?v=15"></script>
+  <script src="assets/advent-days-data.js?v=7"></script>
+  <script src="src/calendar-core.js?v=17"></script>
   <script src="src/scene.js?v=11"></script>
-  <script src="src/app.js?v=19"></script>
+  <script src="src/app.js?v=22"></script>
 </body>
 </html>
